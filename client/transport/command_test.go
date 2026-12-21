@@ -70,7 +70,9 @@ func TestCommandTransport_StderrAccessor(t *testing.T) {
 
 	require.NoError(t, ct.spawnCommand(ctx))
 	t.Cleanup(func() {
+		// Wait reaps the child and ends os/exec's watch of the test context.
 		_ = ct.cmd.Process.Kill()
+		_ = ct.cmd.Wait()
 	})
 
 	require.Equal(t, filepath.Base(command), filepath.Base(ct.cmd.Path))
@@ -133,7 +135,9 @@ func TestCommandTransport_WithEnv(t *testing.T) {
 	ct := NewCommandWithEnv(command, []string{"CHILD_ENV_VAR=child"}, args...)
 	require.NoError(t, ct.spawnCommand(ctx))
 	t.Cleanup(func() {
+		// Wait reaps the child and ends os/exec's watch of the test context.
 		_ = ct.cmd.Process.Kill()
+		_ = ct.cmd.Wait()
 	})
 
 	assert.Contains(t, ct.cmd.Env, "PARENT_ENV_VAR=parent")

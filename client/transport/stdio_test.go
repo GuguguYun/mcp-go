@@ -719,7 +719,9 @@ func TestStdio_SpawnCommand(t *testing.T) {
 	require.NoError(t, err)
 
 	t.Cleanup(func() {
+		// Wait reaps the child and ends os/exec's watch of the test context.
 		_ = stdio.cmd.Process.Kill()
+		_ = stdio.cmd.Wait()
 	})
 
 	require.Equal(t, filepath.Base(command), filepath.Base(stdio.cmd.Path))
@@ -746,7 +748,9 @@ func TestStdio_SpawnCommand_UsesCommandFunc(t *testing.T) {
 	err := stdio.spawnCommand(ctx)
 	require.NoError(t, err)
 	t.Cleanup(func() {
+		// Wait reaps the child and ends os/exec's watch of the test context.
 		_ = stdio.cmd.Process.Kill()
+		_ = stdio.cmd.Wait()
 	})
 
 	require.Equal(t, filepath.Base(command), filepath.Base(stdio.cmd.Path))
